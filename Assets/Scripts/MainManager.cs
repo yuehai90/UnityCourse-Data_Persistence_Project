@@ -11,21 +11,22 @@ public class MainManager : MonoBehaviour
     public Rigidbody Ball;
 
     public Text ScoreText;
+    public Text BestScoreText;
     public GameObject GameOverText;
-    
+
     private bool m_Started = false;
     private int m_Points;
-    
+
     private bool m_GameOver = false;
 
-    
+
     // Start is called before the first frame update
     void Start()
     {
         const float step = 0.6f;
         int perLine = Mathf.FloorToInt(4.0f / step);
-        
-        int[] pointCountArray = new [] {1,1,2,2,5,5};
+
+        int[] pointCountArray = new[] { 1, 1, 2, 2, 5, 5 };
         for (int i = 0; i < LineCount; ++i)
         {
             for (int x = 0; x < perLine; ++x)
@@ -36,6 +37,8 @@ public class MainManager : MonoBehaviour
                 brick.onDestroyed.AddListener(AddPoint);
             }
         }
+
+        ShowBestScore();
     }
 
     private void Update()
@@ -59,6 +62,10 @@ public class MainManager : MonoBehaviour
             {
                 SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
             }
+            else if (Input.GetKeyDown(KeyCode.Q))
+            {
+                SceneManager.LoadScene(0);
+            }
         }
     }
 
@@ -72,5 +79,25 @@ public class MainManager : MonoBehaviour
     {
         m_GameOver = true;
         GameOverText.SetActive(true);
+
+        if (DataManager.Instance != null && m_Points > DataManager.Instance.bestPlayer.GetPlayer().Item2)
+        {
+            DataManager.Instance.bestPlayer.SetPlayer(DataManager.Instance.currentPlayerName, m_Points);
+            Debug.Log("New Best Score seted.");
+        }
+    }
+
+    private void ShowBestScore()
+    {
+        // BestScoreText.text = "test test test";
+        if (DataManager.Instance != null && DataManager.Instance.bestPlayer.GetPlayer().Item2 > 0)
+        {
+            var bestPlayer = DataManager.Instance.bestPlayer.GetPlayer();
+            BestScoreText.text = $"Best Score : {bestPlayer.Item1} : {bestPlayer.Item2}";
+        }
+        else
+        {
+            BestScoreText.text = "Best Score : NO DATA";
+        }
     }
 }
